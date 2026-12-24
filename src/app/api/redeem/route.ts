@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ match: null });
   }
 
-  const db = readDb();
+  const db = await readDb();
   const outletMap = new Map(db.outlets.map((o) => [o.id, o.name]));
 
   const sorted = db.plays
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   const billNumber = String(body.billNumber || "").trim();
   const billAmount = Number(body.billAmount || 0);
 
-  const db = readDb();
+  const db = await readDb();
   const play = db.plays.find((p) => p.id === playId && !p.void);
   if (!play) {
     return NextResponse.json({ error: "Reward not found" }, { status: 404 });
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
   play.redeemedAt = Date.now();
   if (billNumber) play.billNumber = billNumber;
   if (!Number.isNaN(billAmount) && billAmount > 0) play.billAmount = billAmount;
-  saveDb(db);
+  await saveDb(db);
 
   return NextResponse.json({ ok: true, redeemedAt: play.redeemedAt });
 }

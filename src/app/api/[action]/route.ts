@@ -68,7 +68,7 @@ export async function POST(
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const db = readDb();
+  const db = await readDb();
   const outletId = String(body.outlet || "");
   const visitor = String(body.visitor || "");
   const o = db.outlets.find((x) => x.id === outletId);
@@ -89,10 +89,10 @@ export async function POST(
       istDateString(x.at) === todayStr
   );
 
-  const markClaimed = () => {
+  const markClaimed = async () => {
     if (p) {
       p.claimed = Date.now();
-      saveDb(db);
+      await saveDb(db);
     }
   };
 
@@ -146,9 +146,9 @@ export async function POST(
     };
     db.plays.push(p);
     if (db.people[visitor]) {
-      markClaimed();
+      await markClaimed();
     } else {
-      saveDb(db);
+      await saveDb(db);
     }
   }
 
@@ -179,14 +179,14 @@ export async function POST(
     );
     if (dup) {
       p.void = true;
-      saveDb(db);
+      await saveDb(db);
       return NextResponse.json(
         { error: "This number already used a card here today" },
         { status: 400 }
       );
     }
     db.people[visitor] = { name, phone };
-    markClaimed();
+    await markClaimed();
   }
 
   let locationOk = !(typeof o.lat === "number" && typeof o.lng === "number");

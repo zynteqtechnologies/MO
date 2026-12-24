@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Wrong password" }, { status: 401 });
   }
 
-  const db = readDb();
+  const db = await readDb();
   const outletMap = new Map(db.outlets.map((o) => [o.id, o]));
   const todayStr = istDateString(Date.now());
 

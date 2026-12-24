@@ -12,7 +12,7 @@ export async function PUT(
   const { id } = await context.params;
   const body = await req.json().catch(() => ({}));
 
-  const db = readDb();
+  const db = await readDb();
   const o = db.outlets.find((x) => x.id === id);
   if (!o) {
     return NextResponse.json({ error: "Shop not found" }, { status: 404 });
@@ -27,7 +27,7 @@ export async function PUT(
     }
     o.lat = lat;
     o.lng = lng;
-    saveDb(db);
+    await saveDb(db);
     return NextResponse.json({ outlet: o });
   }
 
@@ -41,7 +41,7 @@ export async function PUT(
 
   o.cards = cards;
   o.round += 1;
-  saveDb(db);
+  await saveDb(db);
 
   return NextResponse.json({ outlet: o });
 }

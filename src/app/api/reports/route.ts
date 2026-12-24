@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const start = new Date(fromParam + "T00:00:00");
   const end = new Date(toParam + "T00:00:00");
 
-  const db = readDb();
+  const db = await readDb();
   const countsByDate = new Map<string, number>();
 
   for (const p of db.plays) {

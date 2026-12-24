@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { checkAdminHeader, genId, readDb, saveDb } from "@/lib/db";
 
 export async function GET() {
-  const db = readDb();
+  const db = await readDb();
   return NextResponse.json({
     outlets: db.outlets.map((o) => ({ id: o.id, name: o.name })),
   });
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     Number.isFinite(lat) &&
     Number.isFinite(lng);
 
-  const db = readDb();
+  const db = await readDb();
   const outlet = {
     id: genId(),
     name,
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     ...(hasCoords ? { lat, lng } : {}),
   };
   db.outlets.push(outlet);
-  saveDb(db);
+  await saveDb(db);
 
   return NextResponse.json({ outlet });
 }
