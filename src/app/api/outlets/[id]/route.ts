@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkAdminHeader, readDb, saveDb } from "@/lib/db";
+import { readDb, saveDb, verifyAdmin } from "@/lib/db";
 
 export async function PUT(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  if (!checkAdminHeader(req)) {
+  if (!(await verifyAdmin(req))) {
     return NextResponse.json({ error: "Wrong password" }, { status: 401 });
   }
 

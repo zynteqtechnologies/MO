@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { checkAdminHeader, istDateString, readDb } from "@/lib/db";
+import { istDateString, readDb, verifyAdmin } from "@/lib/db";
 
 export async function GET(req: Request) {
-  if (!checkAdminHeader(req)) {
+  if (!(await verifyAdmin(req))) {
     return NextResponse.json({ error: "Wrong password" }, { status: 401 });
   }
 

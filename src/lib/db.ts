@@ -33,10 +33,16 @@ export interface Play {
   billAmount?: number;
 }
 
+export interface AdminAccount {
+  email: string;
+  password: string;
+}
+
 export interface Database {
   outlets: Outlet[];
   people: Record<string, Person>;
   plays: Play[];
+  admins?: AdminAccount[];
 }
 
 const DATA_FILE = path.join(process.cwd(), "data.json");
@@ -86,6 +92,17 @@ async function ensureSchema(sql: NeonQueryFunction<false, false>) {
       bill_number TEXT,
       bill_amount DOUBLE PRECISION
     )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS admins (
+      email TEXT PRIMARY KEY,
+      password TEXT NOT NULL
+    )
+  `;
+  await sql`
+    INSERT INTO admins (email, password)
+    VALUES ('manager@example.com', '123456')
+    ON CONFLICT (email) DO NOTHING
   `;
   schemaReady = true;
 }
@@ -276,14 +293,33 @@ export function formatCode(code: string): string {
   return clean;
 }
 
-export function getAdminPassword(): string | undefined {
-  return getEnvVar("ADMIN_PASSWORD");
-}
-
-export function checkAdminHeader(req: Request): boolean {
-  const pass = getAdminPassword();
+export async function verifyAdmin(req: Request): Promise<boolean> {
+  const pass = (req.headers.get("x-pass") || "").trim();
+  const email = (req.headers.get("x-email") || "").trim().toLowerCase();
   if (!pass) return false;
-  return req.headers.get("x-pass") === pass;
+
+  const dbUrl = getEnvVar("DATABASE_URL");
+  if (dbUrl) {
+    const sql = neon(dbUrl);
+    await ensureSchema(sql);
+    const rows = (email
+      ? await sql`SELECT email FROM admins WHERE LOWER(email) = ${email} AND password = ${pass} LIMIT 1`
+      : await sql`SELECT email FROM admins WHERE password = ${pass} LIMIT 1`) as {
+      email: string;
+    }[];
+    return rows.length > 0;
+  }
+
+  // Local data.json fallback
+  const envPass = getEnvVar("ADMIN_PASSWORD");
+  if (envPass && pass === envPass) return true;
+  const db = await readDb();
+  const admins = db.admins?.length
+    ? db.admins
+    : [{ email: "manager@example.com", password: "123456" }];
+  return admins.some(
+    (a) => (!email || a.email.toLowerCase() === email) && a.password === pass
+  );
 }
 
 export function distanceMeters(

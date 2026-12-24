@@ -1,15 +1,9 @@
 import { NextResponse } from "next/server";
-import { checkAdminHeader, getAdminPassword, istDateString, readDb } from "@/lib/db";
+import { istDateString, readDb, verifyAdmin } from "@/lib/db";
 
 export async function GET(req: Request) {
-  if (!getAdminPassword()) {
-    return NextResponse.json(
-      { error: "ADMIN_PASSWORD is not configured on the server" },
-      { status: 500 }
-    );
-  }
-  if (!checkAdminHeader(req)) {
-    return NextResponse.json({ error: "Wrong password" }, { status: 401 });
+  if (!(await verifyAdmin(req))) {
+    return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
   }
 
   const db = await readDb();

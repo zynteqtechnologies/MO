@@ -205,10 +205,11 @@ function AdminContent() {
   }, []);
 
   const fetchAdmin = useCallback(
-    async (passOverride?: string) => {
+    async (passOverride?: string, emailOverride?: string) => {
       const p = passOverride ?? password;
+      const em = emailOverride ?? identifier;
       const res = await fetch("/api/admin", {
-        headers: { "x-pass": p },
+        headers: { "x-pass": p, "x-email": em },
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load");
@@ -220,7 +221,7 @@ function AdminContent() {
       }
       return json as AdminData;
     },
-    [password, selectedOutletId]
+    [password, identifier, selectedOutletId]
   );
 
   const handleLogin = async (e?: React.FormEvent) => {
@@ -232,8 +233,9 @@ function AdminContent() {
     setLoginError("");
     setLoggingIn(true);
     try {
-      await fetchAdmin(password);
+      await fetchAdmin(password, identifier);
       sessionStorage.setItem("mv_admin_pass", password);
+      sessionStorage.setItem("mv_admin_email", identifier);
       sessionStorage.setItem("mv_admin_shop", loginShopId);
       setWinnersOutletFilter(loginShopId);
       setMode("ops");
@@ -260,12 +262,14 @@ function AdminContent() {
       .catch(() => {});
 
     const saved = sessionStorage.getItem("mv_admin_pass");
+    const savedEmail = sessionStorage.getItem("mv_admin_email") || "manager@example.com";
     const savedShop = initialShop || sessionStorage.getItem("mv_admin_shop") || "all";
     setWinnersOutletFilter(savedShop);
     setLoginShopId(savedShop);
+    setIdentifier(savedEmail);
     if (saved) {
       setPassword(saved);
-      fetchAdmin(saved)
+      fetchAdmin(saved, savedEmail)
         .then(() => setAuthed(true))
         .catch(() => sessionStorage.removeItem("mv_admin_pass"));
     }
