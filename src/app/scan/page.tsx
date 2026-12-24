@@ -608,7 +608,7 @@ function ScanContent() {
                     inputMode="numeric"
                     required
                     placeholder="98765 43210"
-                    maxLength={12}
+                    maxLength={15}
                     value={phoneInput}
                     onChange={(e) => setPhoneInput(e.target.value)}
                     className="w-full h-[52px] rounded-[16px] bg-white border border-[#E6DCC8] px-4 text-[16px] font-medium text-[#231712] placeholder:text-[#B9AD9E] shadow-[0_2px_10px_rgba(72,50,28,0.03)] focus:outline-none focus:border-[#D7B054]"

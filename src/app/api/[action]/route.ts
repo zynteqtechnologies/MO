@@ -154,7 +154,12 @@ export async function POST(
 
   if (action === "claim") {
     const name = String(body.name || "").trim().slice(0, 60);
-    const phone = String(body.phone || "").replace(/\s+/g, "").trim();
+    let phone = String(body.phone || "").replace(/\D/g, "");
+    if (phone.length === 12 && phone.startsWith("91")) {
+      phone = phone.slice(2);
+    } else if (phone.length === 11 && phone.startsWith("0")) {
+      phone = phone.slice(1);
+    }
 
     if (!p) {
       return NextResponse.json(
@@ -162,7 +167,7 @@ export async function POST(
         { status: 400 }
       );
     }
-    if (!name || !/^[6-9]\d{9}$/.test(phone)) {
+    if (!name || !/^\d{10}$/.test(phone)) {
       return NextResponse.json(
         { error: "Enter your name and a 10-digit mobile number" },
         { status: 400 }
