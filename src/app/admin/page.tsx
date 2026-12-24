@@ -554,6 +554,15 @@ function AdminContent() {
     [reportDays]
   );
 
+  const activeShopName = useMemo(() => {
+    if (winnersOutletFilter === "all") return "All shops";
+    return (
+      data?.outlets.find((o) => o.id === winnersOutletFilter)?.name ||
+      publicOutlets.find((o) => o.id === winnersOutletFilter)?.name ||
+      "Shop"
+    );
+  }, [winnersOutletFilter, data?.outlets, publicOutlets]);
+
   // PAGE 5: LOG IN
   if (!authed) {
     return (
@@ -632,15 +641,6 @@ function AdminContent() {
       </main>
     );
   }
-
-  const activeShopName = useMemo(() => {
-    if (winnersOutletFilter === "all") return "All shops";
-    return (
-      data?.outlets.find((o) => o.id === winnersOutletFilter)?.name ||
-      publicOutlets.find((o) => o.id === winnersOutletFilter)?.name ||
-      "Shop"
-    );
-  }, [winnersOutletFilter, data?.outlets, publicOutlets]);
 
   return (
     <div className="flex-1 flex flex-col min-h-dvh pb-[90px]">
