@@ -1,0 +1,25 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+
+# misc
+.DS_Store
+*.pem
+*.log
+npm-debug.log*
+
+# local env files
+.env
+.env*.local
+
+# temp db write file
+data.tmp
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  --bg-cream: #FBF7EC;
+  --surface-white: #FFFFFF;
+  --text-espresso: #231712;
+  --text-taupe: #786759;
+  --border-warm: #E8DFCE;
+  --gold-light: #F0D68A;
+  --gold-mid: #D7B054;
+  --gold-dark: #BA8D2F;
+  --gold-text: #8D6818;
+  --red-top: #DA3120;
+  --red-bottom: #BA1E12;
+}
+
+html,
+body {
+  background-color: var(--bg-cream);
+  color: var(--text-espresso);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: contain;
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #EAD080 0%, #D9B456 50%, #C69A38 100%);
+}
+
+.gold-foil {
+  background: linear-gradient(135deg, #DFBC64 0%, #F1DA93 38%, #D7B154 72%, #C59938 100%);
+}
+
+.gold-bar {
+  background: linear-gradient(180deg, #EAD080 0%, #D8B356 50%, #C69A38 100%);
+}
+
+.red-gradient {
+  background: linear-gradient(180deg, #DA3120 0%, #BD1F13 100%);
+}
+
+.card-surface {
+  background: #FFFFFF;
+  border: 1px solid #EAE1D0;
+  box-shadow: 0 4px 20px rgba(72, 50, 28, 0.05);
+}
+
+.gold-btn-shadow {
+  box-shadow: 0 8px 22px rgba(198, 154, 56, 0.28);
+}
+
+.gold-divider {
+  width: 44px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(215, 176, 84, 0.25) 0%, #C99D3B 50%, rgba(215, 176, 84, 0.25) 100%);
+  border-radius: 999px;
+}
+
+/* Shimmer animation for scratch card & gold buttons */
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmerSlide 3.4s infinite ease-in-out;
+}
