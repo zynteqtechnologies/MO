@@ -73,7 +73,10 @@ export function formatCode(code: string): string {
 }
 
 export function getAdminPassword(): string | undefined {
-  return process.env.ADMIN_PASSWORD;
+  const cfCtx = (globalThis as Record<symbol, unknown>)[
+    Symbol.for("__cloudflare-context__")
+  ] as { env?: Record<string, string | undefined> } | undefined;
+  return process.env.ADMIN_PASSWORD || cfCtx?.env?.ADMIN_PASSWORD;
 }
 
 export function checkAdminHeader(req: Request): boolean {
