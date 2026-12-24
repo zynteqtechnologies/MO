@@ -8,9 +8,6 @@
     "global_fetch_strictly_public"
   ],
   "keep_vars": true,
-  "build": {
-    "command": "npx opennextjs-cloudflare build"
-  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
